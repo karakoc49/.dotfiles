@@ -1,0 +1,6 @@
+[Unit]
+Description=Düşük pil uyarısı
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/battery-notify.sh

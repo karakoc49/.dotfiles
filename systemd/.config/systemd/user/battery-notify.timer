@@ -1,0 +1,9 @@
+[Unit]
+Description=Düşük pil kontrolü (her dakika)
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target

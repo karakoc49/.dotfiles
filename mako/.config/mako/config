@@ -1,0 +1,33 @@
+# ==============================================================================
+# MAKO CONFIG (Rosé Pine Theme)
+# ==============================================================================
+font=Iosevka Nerd Font 14
+background-color=#1f1d2eE6
+text-color=#e0def4
+border-color=#c4a7e7
+border-size=2
+border-radius=8
+default-timeout=5000
+max-visible=5
+layer=overlay
+anchor=top-right
+margin=12
+
+# Boyut ve İç Boşluk (Daha iri ve okunaklı görünüm için)
+width=380
+padding=14
+
+# ==============================================================================
+# ÖZEL UYGULAMA KURALLARI
+# ==============================================================================
+
+# Claude Code Bildirimleri (Daha Uzun ve Belirgin)
+[app-name="Claude Code"]
+border-color=#eb6f92
+default-timeout=12000
+
+# Acil / Kritik Bildirimler İçin (Örn: Düşük Pil)
+[urgency=critical]
+border-color=#eb6f92
+text-color=#eb6f92
+default-timeout=0

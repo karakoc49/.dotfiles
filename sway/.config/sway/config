@@ -1,0 +1,280 @@
+# ==============================================================================
+# HALUK'S SWAY CONFIG (Fedora 44 Wayland - Rosé Pine Theme Integrated)
+# ==============================================================================
+
+# --- Değişkenler ---
+set $mod Mod1
+set $term alacritty
+set $menu rofi -show drun
+set $filemgr nautilus --new-window
+set $browser google-chrome --ozone-platform=wayland --disable-features=Vulkan --new-window
+
+# --- Rosé Pine Renk Tanımları ---
+set $base          #191724
+set $surface       #1f1d2e
+set $overlay       #26233a
+set $muted         #6e6a86
+set $subtle        #908caa
+set $text          #e0def4
+set $love          #eb6f92
+set $gold          #f6c177
+set $rose          #ebbcba
+set $pine          #31748f
+set $foam          #9ccfd8
+set $iris          #c4a7e7
+set $highlight_low #21202e
+set $highlight_med #403d52
+set $highlight_high #524f67
+
+font pango:Iosevka Nerd Font 10
+
+gaps inner 12
+gaps outer 6
+smart_gaps on
+smart_borders off
+default_border pixel 2
+
+workspace_layout default
+default_orientation horizontal
+# --- Fare ile Pencere Yönetimi ---
+# Belirlenen tuşa basılı tutup Sol Tık ile taşıma, Sağ Tık ile boyutlandırma
+floating_modifier $mod normal
+
+# --- Rosé Pine Pencere Renk Giydirmesi ---
+# class                 border    bg        text     indicator child_border
+client.focused          $iris     $base     $text    $rose     $iris
+client.focused_inactive $overlay  $base     $subtle  $overlay  $overlay
+client.unfocused        $surface  $base     $muted   $surface  $surface
+client.urgent           $love     $love     $base    $love     $love
+client.placeholder      $overlay  $base     $text    $overlay  $overlay
+
+# --- Klavye ve Touchpad ---
+input * {
+    xkb_layout "tr"
+    tap enabled
+    natural_scroll disabled
+}
+
+# --- Monitör Ayarları ---
+# Çözünürlük/konum profilleri kanshi tarafından yönetiliyor: ~/.config/kanshi/config
+# (kanshi yoksa yedek olarak bu satırlar geçerli)
+output eDP-1 res 1920x1080@60Hz pos 0 0
+output DP-3 res 2560x1440@179.952Hz pos 1920 0
+output HDMI-A-1 res 1920x1080@180.003Hz pos 1920 0
+
+# Harici monitöre bağlıyken kapak kapanınca laptop ekranını kapat
+bindswitch --reload --locked lid:on output eDP-1 disable
+bindswitch --reload --locked lid:off output eDP-1 enable
+
+# İmleç teması
+seat * xcursor_theme Adwaita 24
+
+# --- Duvar Kağıdı ---
+output * bg /home/haluk/.dotfiles/wallpapers/jms-kFHz9Xh3PPU-unsplash.jpg fill
+#output * bg /home/haluk/.dotfiles/wallpapers/nice-blue-background.png fill
+
+# --- Autostart & Servisler ---
+# Not: exec_always her reload'da (Alt+Shift+c) yeniden çalışır; uzun yaşayan
+# süreçler için sadece exec kullan, yoksa kopyaları birikir.
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway SSH_AUTH_SOCK GTK_THEME=Adwaita-dark QT_QPA_PLATFORMTHEME=gtk3
+exec systemctl --user start sway-session.target
+exec /usr/libexec/polkit-mate-authentication-agent-1
+exec nm-applet --indicator
+exec blueman-applet
+exec udiskie --tray
+exec gnome-keyring-daemon --start --components=secrets
+exec ~/.local/bin/autotiling
+exec mako
+exec swayosd-server
+exec gammastep -l 41.0:29.0 -t 6500:3500
+exec kanshi
+exec solaar --window=hide
+exec tailscale systray
+exec wl-paste --type text --watch cliphist store
+exec wl-paste --type image --watch cliphist store
+
+# --- Boşta Kalınca Kilit (gtklock) ---
+# swayidle sadece zamanlayıcıdır; kilit ekranı yine gtklock.
+# 10 dk → kilit, 11 dk → ekran kapanır, uykudan önce → kilit.
+exec swayidle -w \
+    timeout 600 'gtklock -d' \
+    timeout 660 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+    before-sleep 'gtklock -d'
+# Tam ekran video/toplantı sırasında boşta sayma
+for_window [app_id=".*"] inhibit_idle fullscreen
+for_window [class=".*"] inhibit_idle fullscreen
+
+# --- GTK & Dark Theme Yapılandırması ---
+exec {
+    gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+    gsettings set org.gnome.desktop.interface font-name 'Adwaita Sans 11'
+    gsettings set org.gnome.desktop.interface cursor-theme 'Adwaita'
+}
+
+# --- Kısayollar ---
+bindsym $mod+Return exec $term
+bindsym $mod+d exec $menu
+bindsym $mod+q kill
+bindsym $mod+Shift+f exec $filemgr
+bindsym $mod+Shift+w exec $browser
+
+# Odak (Vim + Yön Tuşları)
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# Taşıma (Vim + Yön Tuşları)
+# Pencereleri Kendi Aralarında Yer Değiştirme (Swap)
+bindsym $mod+shift+h     mark swap, focus left,  swap container with mark swap
+bindsym $mod+shift+j     mark swap, focus down,  swap container with mark swap
+bindsym $mod+shift+k     mark swap, focus up,    swap container with mark swap
+bindsym $mod+shift+l     mark swap, focus right, swap container with mark swap
+
+bindsym $mod+shift+left  mark swap, focus left,  swap container with mark swap
+bindsym $mod+shift+down  mark swap, focus down,  swap container with mark swap
+bindsym $mod+shift+up    mark swap, focus up,    swap container with mark swap
+bindsym $mod+shift+right mark swap, focus right, swap container with mark swap
+
+# Layout
+
+bindsym $mod+b split h
+bindsym $mod+v split v
+bindsym $mod+f fullscreen toggle
+
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus_mode_toggle
+bindsym $mod+a focus parent
+
+# Workspaces
+set $ws1 "1"
+set $ws2 "2"
+set $ws3 "3"
+set $ws4 "4"
+set $ws5 "5"
+set $ws6 "6"
+set $ws7 "7"
+set $ws8 "8"
+set $ws9 "9"
+set $ws10 "10"
+
+# ==============================================================================
+# WORKSPACE MONİTÖR EŞLEŞTİRMELERİ
+# ==============================================================================
+
+# Workspace 1 -> Laptop Ekranı (eDP-1)
+workspace $ws1 output eDP-1
+
+# Workspace 2 - 10 -> Harici Monitörler (Öncelik: Ofis DP-3, Ev HDMI-A-1, Mevcut DP-1)
+workspace $ws2 output DP-3 HDMI-A-1 DP-1
+workspace $ws3 output DP-3 HDMI-A-1 DP-1
+workspace $ws4 output DP-3 HDMI-A-1 DP-1
+workspace $ws5 output DP-3 HDMI-A-1 DP-1
+workspace $ws6 output DP-3 HDMI-A-1 DP-1
+workspace $ws7 output DP-3 HDMI-A-1 DP-1
+workspace $ws8 output DP-3 HDMI-A-1 DP-1
+workspace $ws9 output DP-3 HDMI-A-1 DP-1
+workspace $ws10 output DP-3 HDMI-A-1 DP-1
+
+bindsym $mod+1 workspace number $ws1
+bindsym $mod+2 workspace number $ws2
+bindsym $mod+3 workspace number $ws3
+bindsym $mod+4 workspace number $ws4
+bindsym $mod+5 workspace number $ws5
+bindsym $mod+6 workspace number $ws6
+bindsym $mod+7 workspace number $ws7
+bindsym $mod+8 workspace number $ws8
+bindsym $mod+9 workspace number $ws9
+bindsym $mod+0 workspace number $ws10
+
+bindsym $mod+Shift+1 move container to workspace number $ws1
+bindsym $mod+Shift+2 move container to workspace number $ws2
+bindsym $mod+Shift+3 move container to workspace number $ws3
+bindsym $mod+Shift+4 move container to workspace number $ws4
+bindsym $mod+Shift+5 move container to workspace number $ws5
+bindsym $mod+Shift+6 move container to workspace number $ws6
+bindsym $mod+Shift+7 move container to workspace number $ws7
+bindsym $mod+Shift+8 move container to workspace number $ws8
+bindsym $mod+Shift+9 move container to workspace number $ws9
+bindsym $mod+Shift+0 move container to workspace number $ws10
+
+# Reload & Exit
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+e exec ~/.config/rofi/powermenu.sh
+
+# Mod + Shift + Return ile doğrudan Rofi SSH menüsünü aç
+bindsym $mod+Shift+Return exec ~/.local/bin/rofi-ssh.sh
+
+# Ekranı Kilitleme Kısayolu (Mod + Esc)
+bindsym $mod+Escape exec gtklock -d
+
+# Donanım (swayosd ekranda gösterge çıkarır)
+bindsym XF86AudioRaiseVolume exec swayosd-client --output-volume raise
+bindsym XF86AudioLowerVolume exec swayosd-client --output-volume lower
+bindsym XF86AudioMute exec swayosd-client --output-volume mute-toggle
+bindsym XF86AudioMicMute exec swayosd-client --input-volume mute-toggle
+
+# Medya Kontrolleri (AirPods ve Klavye Tuşları İçin)
+bindsym XF86AudioPlay exec playerctl play-pause
+bindsym XF86AudioPause exec playerctl play-pause
+bindsym XF86AudioNext exec playerctl next
+bindsym XF86AudioPrev exec playerctl previous
+
+bindsym XF86MonBrightnessUp exec swayosd-client --brightness raise
+bindsym XF86MonBrightnessDown exec swayosd-client --brightness lower
+
+# --- Pano Geçmişi (cliphist) ---
+bindsym $mod+c exec cliphist list | rofi -dmenu -p Pano | cliphist decode | wl-copy
+
+# --- Bildirimler (mako) ---
+bindsym $mod+n exec makoctl dismiss
+bindsym $mod+Shift+n exec makoctl mode -t do-not-disturb
+
+# --- Gezinme ---
+bindsym $mod+Tab workspace back_and_forth
+bindsym $mod+Shift+o move workspace to output right
+
+# --- Scratchpad ---
+bindsym $mod+Shift+minus move scratchpad
+bindsym $mod+minus scratchpad show
+
+# --- Boyutlandırma Modu ($mod+r, çıkış: Esc/Enter) ---
+mode "resize" {
+    bindsym h resize shrink width 20px
+    bindsym j resize grow height 20px
+    bindsym k resize shrink height 20px
+    bindsym l resize grow width 20px
+    bindsym Left resize shrink width 20px
+    bindsym Down resize grow height 20px
+    bindsym Up resize shrink height 20px
+    bindsym Right resize grow width 20px
+    bindsym Escape mode "default"
+    bindsym Return mode "default"
+}
+bindsym $mod+r mode "resize"
+
+# --- GNOME Tarzı Ekran Görüntüsü Aracı ---
+bindsym Print exec ~/.local/bin/sway-screenshot.sh
+
+# Logitech MX Keys Mini o tuşa basıldığında Windows Snip kısayolu (Super+Shift+S) yolluyorsa diye güvenlik ağı:
+bindsym Mod4+Shift+s exec ~/.local/bin/sway-screenshot.sh
+
+# Hızlı alan seçimi → panoya
+bindsym Shift+Print exec grim -g "$(slurp)" - | wl-copy
+
+# Bar (stdout'u sustur: waybar 0.15 battery modülü journal'ı "Discharging" ile dolduruyor)
+exec waybar >/dev/null
+
+
+# --- Chrome Ekran Paylaşımı Popup'ını Scratchpad'e Gizle ---
+for_window [title=".*is sharing your screen.*"] floating enable, move to scratchpad

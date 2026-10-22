@@ -8,6 +8,8 @@
     S        isimle yeni oturum
     d        ayrıl (oturum arkada çalışmaya devam eder)
     $        oturumu yeniden adlandır
+    Q        bu oturumu kapat (sonrakine geçer)
+    s → x    listede seçili oturumu kapat
 
   PENCERELER (alttaki sekmeler)
     c        yeni pencere

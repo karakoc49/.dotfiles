@@ -93,7 +93,7 @@ exec {
 bindsym $mod+Return exec $term -e tmux new-session
 bindsym $mod+Ctrl+Return exec $term
 # Proje seç → o projenin tmux oturumu (yoksa açılır)
-bindsym $mod+t exec tmux-sessionizer
+bindsym $mod+t exec ~/.local/bin/tmux-sessionizer
 bindsym $mod+d exec $menu
 bindsym $mod+q kill
 bindsym $mod+Shift+f exec $filemgr
@@ -247,7 +247,7 @@ bindsym $mod+r mode "resize"
 bindsym Print exec ~/.local/bin/sway-screenshot.sh
 
 # --- Tema seçici ---
-bindsym $mod+Shift+t exec theme-switch
+bindsym $mod+Shift+t exec ~/.local/bin/theme-switch
 
 # Logitech MX Keys Mini o tuşa basıldığında Windows Snip kısayolu (Super+Shift+S) yolluyorsa diye güvenlik ağı:
 bindsym Mod4+Shift+s exec ~/.local/bin/sway-screenshot.sh

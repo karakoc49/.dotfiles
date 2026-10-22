@@ -1,4 +1,9 @@
 
+[window]
+# Temadan bağımsız: tüm temalarda geçerli
+opacity = 0.9
+blur = true
+
 [font]
 size = 14
 

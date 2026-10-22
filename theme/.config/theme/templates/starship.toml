@@ -3,18 +3,19 @@
 # Tek satırlık, temiz ve kompakt formatımız
 format = "$username$hostname$directory$git_branch$git_status$golang$nodejs$python$time$character"
 
-palette = "rose-pine"
+palette = "current"
 
-[palettes.rose-pine]
-overlay = '#26233a'
-love = '#eb6f92'
-gold = '#f6c177'
-rose = '#ebbcba'
-pine = '#31748f'
-foam = '#9ccfd8'
-iris = '#c4a7e7'
-text = '#e0def4'
-muted = '#6e6a86'
+# ${NAME} — renkler theme-switch tarafından paletten üretilir
+[palettes.current]
+overlay = '${OVERLAY}'
+love = '${LOVE}'
+gold = '${GOLD}'
+rose = '${ROSE}'
+pine = '${PINE}'
+foam = '${FOAM}'
+iris = '${IRIS}'
+text = '${TEXT}'
+muted = '${MUTED}'
 
 # --- Kapsül 1: Kullanıcı ve Makine Adı (haluk@fedora) ---
 [username]

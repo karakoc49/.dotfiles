@@ -63,7 +63,8 @@ alias gs="git status"
 # Zoxide (Akıllı cd)
 eval "$(zoxide init zsh)"
 
-# Starship Prompt
+# Starship Prompt (renkler theme-switch ile değişir)
+export STARSHIP_CONFIG=~/.config/theme/current/starship.toml
 eval "$(starship init zsh)"
 
 # ==========================================

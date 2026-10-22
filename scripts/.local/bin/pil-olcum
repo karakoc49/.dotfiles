@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Güç tasarrufu ayarlarının pil ömrüne etkisini ölçer, sonra her şeyi geri alır.
+# Kullanım (şarj aleti ÇIKARILMIŞKEN, iki aşamada da aynı işi yaparak — en iyisi boşta):
+#   sudo ~/.local/bin/pil-olcum     # aşama başına 4 dk
+#   sudo ~/.local/bin/pil-olcum 8   # aşama başına 8 dk (daha güvenilir)
+set -euo pipefail
+[[ $EUID -eq 0 ]] || { echo "sudo ile çalıştır: sudo $0 ${1:-}"; exit 1; }
+MIN=${1:-4}
+BAT=/sys/class/power_supply/BAT0
+[[ $(cat $BAT/status) == Discharging ]] || { echo "Şarj aleti takılı. Çıkarıp tekrar çalıştırın."; exit 1; }
+
+measure() {   # $1 = etiket → ortalama watt'ı stdout'a yazar
+    local n=0 sum=0 end=$(( $(date +%s) + MIN*60 ))
+    sleep 30   # ayarların oturması için
+    while (( $(date +%s) < end )); do
+        sum=$(( sum + $(cat $BAT/power_now) )); n=$((n+1)); sleep 5
+        printf '\r  %s: %d örnek, anlık %.1f W   ' "$1" $n "$(( $(cat $BAT/power_now) ))e-6" >&2
+    done
+    echo >&2
+    echo "$sum $n" | awk '{printf "%.2f", $1/$2/1e6}'
+}
+
+# --- Geri alınacak değerleri kaydet ---
+declare -A SAVED
+save() { [[ -w $1 ]] && SAVED[$1]=$(cat "$1"); }
+restore() {
+    for f in "${!SAVED[@]}"; do v=${SAVED[$f]}; v=${v//[\[\]]/}; echo "$v" > "$f" 2>/dev/null || true; done
+    # ASPM policy dosyası "[default] performance ..." biçiminde okunur
+    [[ -n ${ASPM_OLD:-} ]] && echo "$ASPM_OLD" > /sys/module/pcie_aspm/parameters/policy 2>/dev/null || true
+    echo "Tüm ayarlar eski haline döndürüldü."
+}
+trap restore EXIT
+
+echo "Aşama 1/2: mevcut ayarlar (${MIN} dk + 30 sn)"
+W1=$(measure "mevcut")
+
+echo "Aşama 2/2: güç tasarrufu ayarları açık (${MIN} dk + 30 sn)"
+ASPM_OLD=$(grep -o '\[[a-z]*\]' /sys/module/pcie_aspm/parameters/policy | tr -d '[]')
+echo powersupersave > /sys/module/pcie_aspm/parameters/policy 2>/dev/null || echo "  (ASPM policy değiştirilemedi, atlandı)"
+for f in /sys/bus/usb/devices/*/power/control; do
+    dev=${f%/power/control}
+    # Klavye/fare (HID) ve Bluetooth (8087) hariç: autosuspend gecikme/kopma yapabilir
+    grep -qs '^03' "$dev"/*/bInterfaceClass && continue
+    [[ $(cat "$dev/idVendor" 2>/dev/null) == 8087 ]] && continue
+    save "$f"; echo auto > "$f" 2>/dev/null || true
+done
+for f in /sys/module/snd_hda_intel/parameters/power_save; do save "$f"; echo 1 > "$f"; done
+save /proc/sys/kernel/nmi_watchdog; echo 0 > /proc/sys/kernel/nmi_watchdog
+save /proc/sys/vm/dirty_writeback_centisecs; echo 1500 > /proc/sys/vm/dirty_writeback_centisecs
+W2=$(measure "tasarruf")
+
+E=$(awk '{printf "%.1f", $1/1e6}' $BAT/energy_full)
+awk -v w1="$W1" -v w2="$W2" -v e="$E" 'BEGIN{
+    h1=e/w1; h2=e/w2;
+    printf "\nPil kapasitesi: %.1f Wh (tam dolu)\n", e
+    printf "  Mevcut   : %5.2f W  → tam şarjla ~%dsa %02ddk\n", w1, int(h1), (h1-int(h1))*60
+    printf "  Tasarruf : %5.2f W  → tam şarjla ~%dsa %02ddk\n", w2, int(h2), (h2-int(h2))*60
+    d=(h2-h1)*60; printf "  Fark     : %+.2f W  → %+d dakika (%+.0f%%)\n", w2-w1, d, (h2/h1-1)*100
+    if (d < 20) print "\nYorum: 20 dakikadan az; kalıcı yapmaya değmez."
+    else print "\nYorum: anlamlı fark; kalıcı hale getirmek mantıklı."
+}'

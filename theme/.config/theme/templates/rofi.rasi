@@ -1,0 +1,14 @@
+/* ${NAME} — theme-switch tarafından üretildi */
+* {
+	bg: ${BASE};
+	cur: ${SURFACE};
+	fgd: ${TEXT};
+	cmt: ${MUTED};
+	cya: ${FOAM};
+	grn: ${PINE};
+	ora: ${ROSE};
+	pur: ${IRIS};
+	red: ${LOVE};
+	yel: ${GOLD};
+	acc: ${ACCENT};
+}

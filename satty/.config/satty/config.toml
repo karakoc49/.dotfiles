@@ -1,0 +1,13 @@
+# satty — ekran görüntüsüne not ekleme (Shift+Print)
+# Kısayollar: a ok · r dikdörtgen · e elips · t yazı · b bulanıklaştır · g vurgula · c kırp · Ctrl+z geri al
+# Enter / Ctrl+C: panoya kopyala ve kapat · Ctrl+S: dosyaya kaydet
+[general]
+early-exit = true
+initial-tool = "arrow"
+copy-command = "wl-copy"
+output-filename = "/home/haluk/Pictures/Screenshot_%Y-%m-%d-%H%M%S.png"
+annotation-size-factor = 1.5
+
+[color-palette]
+# İlki varsayılan renk
+palette = ["#ff2a2a", "#ffcc00", "#00c853", "#2196f3", "#ffffff", "#000000"]

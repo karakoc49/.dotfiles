@@ -7,7 +7,7 @@ family = "Iosevka NF"
 style = "Regular"
 
 [general]
-import = ["/home/haluk/.config/alacritty/rose-pine.toml"]
+import = ["~/.config/theme/current/alacritty.toml"]
 
 [[keyboard.bindings]]
 key = "Return"

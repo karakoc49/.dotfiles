@@ -1,0 +1,40 @@
+  TMUX KISAYOLLARI            (q ile kapat)
+
+  Önek = Ctrl+Space  → bırak, sonra tuşa bas
+
+  OTURUMLAR (proje başına bir oturum)
+    f        proje / oturum seç (yoksa açar)
+    s        oturum listesi (önizlemeli)
+    S        isimle yeni oturum
+    d        ayrıl (oturum arkada çalışmaya devam eder)
+    $        oturumu yeniden adlandır
+
+  PENCERELER (alttaki sekmeler)
+    c        yeni pencere
+    C        yeni pencerede claude
+    1..9     pencereye git
+    Tab      önceki pencere
+    ,        pencereyi yeniden adlandır
+    X        pencereyi kapat
+
+  PANELLER (pencereyi bölme)
+    |        yan yana böl
+    -        alt alta böl
+    h j k l  panele geç (veya fareyle tıkla)
+    H J K L  boyutlandır (basılı tut)
+    z        paneli büyüt / geri al
+    x        paneli kapat
+
+  KOPYALAMA
+    Fareyle seç  → panoya kopyalanır
+    [        kopyalama modu: v seç, y kopyala, q çık
+             (/ ile ara, PgUp/PgDn kaydır)
+
+  DİĞER
+    r        config'i yeniden yükle
+    ?        bu liste
+
+  SWAY
+    Alt+Return        yeni terminal (yeni tmux oturumu)
+    Alt+t             proje seç → kendi penceresinde aç
+    Alt+Ctrl+Return   tmux'suz düz terminal

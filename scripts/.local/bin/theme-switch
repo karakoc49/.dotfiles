@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Tüm masaüstü temasını tek komutla değiştirir.
+#   theme-switch            → rofi ile seç
+#   theme-switch gruvbox    → doğrudan uygula
+#   theme-switch --list     → mevcut temalar
+# Yeni tema: ~/.config/theme/palettes/<ad>.sh dosyası eklemek yeterli.
+set -euo pipefail
+T="$HOME/.config/theme"
+STATE="$T/current-name"
+
+themes() { for f in "$T"/palettes/*.sh; do basename "$f" .sh; done; }
+
+choice=${1:-}
+case "$choice" in
+    --list) themes; exit 0 ;;
+    "")
+        cur=$(cat "$STATE" 2>/dev/null || true)
+        choice=$(themes | sed "s/^$cur\$/$cur  (aktif)/" | rofi -dmenu -i -p "Tema" | sed 's/  (aktif)$//') || exit 0
+        [ -n "$choice" ] || exit 0 ;;
+esac
+[ -f "$T/palettes/$choice.sh" ] || { echo "Tema yok: $choice (mevcut: $(themes | tr '\n' ' '))" >&2; exit 1; }
+
+# 1. Paleti yükle ve şablonları üret (önce geçici klasöre, sonra tek hamlede değiştir)
+set -a; . "$T/palettes/$choice.sh"; set +a
+vars=$(grep -oE '(^|[; ])[A-Z_][A-Z_0-9]*=' "$T/palettes/$choice.sh" | tr -d '=; ' | sort -u | sed 's/^/$/' | tr '\n' ' ')
+tmp=$(mktemp -d "$T/.render.XXXX")
+for tpl in "$T"/templates/*; do
+    envsubst "$vars" < "$tpl" > "$tmp/$(basename "$tpl")"
+done
+rm -rf "$T/current.old"; [ -d "$T/current" ] && mv "$T/current" "$T/current.old"
+mv "$tmp" "$T/current"; rm -rf "$T/current.old"
+echo "$choice" > "$STATE"
+
+# GTK kullanıcı CSS'i (GTK3 + libadwaita)
+for v in gtk-3.0 gtk-4.0; do mkdir -p "$HOME/.config/$v"; ln -sfn "$T/current/gtk.css" "$HOME/.config/$v/gtk.css"; done
+
+# 2. Çalışan uygulamalara uygula (çalışmayanlar sessizce atlanır)
+if [ -n "${SWAYSOCK:-}" ] || pgrep -x sway >/dev/null; then swaymsg reload >/dev/null 2>&1 || true; fi
+pkill -SIGUSR2 -x waybar 2>/dev/null || true                     # waybar stili yeniden yükler
+makoctl reload 2>/dev/null || true
+touch "$(readlink -f "$HOME/.config/alacritty/alacritty.toml")" 2>/dev/null || true   # alacritty canlı yeniden yükleme
+tmux source-file "$HOME/.config/tmux/tmux.conf" 2>/dev/null || true
+pkill -USR1 -x nvim 2>/dev/null || true                          # nvim: Signal autocmd ile renk şemasını değiştirir
+# GTK uygulamalarının CSS'i tekrar okuması için temayı kısa süre değiştir
+if command -v gsettings >/dev/null; then
+    gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita'
+    gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
+fi
+
+notify-send -a "Tema" -t 3000 "Tema: $NAME" "Yeni açılan GTK uygulamaları da yeni renkleri kullanır" 2>/dev/null || true
+echo "Tema uygulandı: $NAME"

@@ -1,0 +1,17 @@
+/* ${NAME} — theme-switch tarafından üretildi */
+@define-color base ${BASE};
+@define-color surface ${SURFACE};
+@define-color overlay ${OVERLAY};
+@define-color muted ${MUTED};
+@define-color subtle ${SUBTLE};
+@define-color text ${TEXT};
+@define-color love ${LOVE};
+@define-color gold ${GOLD};
+@define-color rose ${ROSE};
+@define-color pine ${PINE};
+@define-color foam ${FOAM};
+@define-color iris ${IRIS};
+@define-color accent ${ACCENT};
+@define-color highlightLow ${HL_LOW};
+@define-color highlightMed ${HL_MED};
+@define-color highlightHigh ${HL_HIGH};

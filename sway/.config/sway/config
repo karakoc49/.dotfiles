@@ -9,22 +9,9 @@ set $menu rofi -show drun
 set $filemgr nautilus --new-window
 set $browser google-chrome --ozone-platform=wayland --disable-features=Vulkan --new-window
 
-# --- Rosé Pine Renk Tanımları ---
-set $base          #191724
-set $surface       #1f1d2e
-set $overlay       #26233a
-set $muted         #6e6a86
-set $subtle        #908caa
-set $text          #e0def4
-set $love          #eb6f92
-set $gold          #f6c177
-set $rose          #ebbcba
-set $pine          #31748f
-set $foam          #9ccfd8
-set $iris          #c4a7e7
-set $highlight_low #21202e
-set $highlight_med #403d52
-set $highlight_high #524f67
+# --- Tema (renkler, pencere kenarları, duvar kağıdı) ---
+# theme-switch ile değişir: ~/.config/theme/
+include ~/.config/theme/current/sway.conf
 
 font pango:Iosevka Nerd Font 10
 
@@ -39,14 +26,6 @@ default_orientation horizontal
 # --- Fare ile Pencere Yönetimi ---
 # Belirlenen tuşa basılı tutup Sol Tık ile taşıma, Sağ Tık ile boyutlandırma
 floating_modifier $mod normal
-
-# --- Rosé Pine Pencere Renk Giydirmesi ---
-# class                 border    bg        text     indicator child_border
-client.focused          $iris     $base     $text    $rose     $iris
-client.focused_inactive $overlay  $base     $subtle  $overlay  $overlay
-client.unfocused        $surface  $base     $muted   $surface  $surface
-client.urgent           $love     $love     $base    $love     $love
-client.placeholder      $overlay  $base     $text    $overlay  $overlay
 
 # --- Klavye ve Touchpad ---
 input * {
@@ -68,10 +47,6 @@ bindswitch --reload --locked lid:off output eDP-1 enable
 
 # İmleç teması
 seat * xcursor_theme Adwaita 24
-
-# --- Duvar Kağıdı ---
-output * bg /home/haluk/.dotfiles/wallpapers/jms-kFHz9Xh3PPU-unsplash.jpg fill
-#output * bg /home/haluk/.dotfiles/wallpapers/nice-blue-background.png fill
 
 # --- Autostart & Servisler ---
 # Not: exec_always her reload'da (Alt+Shift+c) yeniden çalışır; uzun yaşayan
@@ -113,7 +88,12 @@ exec {
 }
 
 # --- Kısayollar ---
-bindsym $mod+Return exec $term
+# Terminal: her pencere kendi tmux oturumunda açılır (pencereyi kapatmak oturumu öldürmez;
+# geri dönmek için Alt+t veya tmux içinde prefix s)
+bindsym $mod+Return exec $term -e tmux new-session
+bindsym $mod+Ctrl+Return exec $term
+# Proje seç → o projenin tmux oturumu (yoksa açılır)
+bindsym $mod+t exec tmux-sessionizer
 bindsym $mod+d exec $menu
 bindsym $mod+q kill
 bindsym $mod+Shift+f exec $filemgr
@@ -266,11 +246,14 @@ bindsym $mod+r mode "resize"
 # --- GNOME Tarzı Ekran Görüntüsü Aracı ---
 bindsym Print exec ~/.local/bin/sway-screenshot.sh
 
+# --- Tema seçici ---
+bindsym $mod+Shift+t exec theme-switch
+
 # Logitech MX Keys Mini o tuşa basıldığında Windows Snip kısayolu (Super+Shift+S) yolluyorsa diye güvenlik ağı:
 bindsym Mod4+Shift+s exec ~/.local/bin/sway-screenshot.sh
 
-# Hızlı alan seçimi → panoya
-bindsym Shift+Print exec grim -g "$(slurp)" - | wl-copy
+# Alan seç → satty ile ok/kutu/yazı ekle → Enter ile panoya (Ctrl+S kaydeder)
+bindsym Shift+Print exec grim -g "$(slurp)" - | satty --filename -
 
 # Bar (stdout'u sustur: waybar 0.15 battery modülü journal'ı "Discharging" ile dolduruyor)
 exec waybar >/dev/null

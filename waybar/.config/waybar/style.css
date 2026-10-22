@@ -1,4 +1,4 @@
-@import "rose-pine.css";
+@import url("/home/haluk/.config/theme/current/waybar.css");
 
 /* --- Eksik Olan Yanıp Sönme (Blink) Animasyonu --- */
 @keyframes blink {
@@ -135,10 +135,10 @@ window#waybar {
     background-color: @love;
 }
 
-/* --- Claude Code Modülü (Rosé Pine) --- */
+/* --- Claude Code Modülü --- */
 #custom-claude {
-    background-color: #26233a; /* $overlay */
-    color: #c4a7e7;            /* $iris */
+    background-color: @overlay;
+    color: @iris;
     padding: 0 12px;
     margin: 4px 4px;
     border-radius: 8px;
@@ -146,20 +146,20 @@ window#waybar {
 }
 
 #custom-claude.idle {
-    color: #6e6a86;            /* $muted */
+    color: @muted;
 }
 
 #custom-claude.warning {
-    color: #f6c177;            /* $gold */
+    color: @gold;
 }
 
 #custom-claude.critical {
-    color: #eb6f92;            /* $love */
+    color: @love;
 }
 
 /* --- Bluetooth Modülü --- */
 #bluetooth {
-    color: #6e6a86; /* $muted - Bağlı değilken soluk renk */
+    color: @muted;
     padding: 0 10px;
     margin: 4px 4px;
     border-radius: 8px;
@@ -167,6 +167,6 @@ window#waybar {
 }
 
 #bluetooth.connected {
-    background-color: #26233a; /* $overlay */
-    color: #9ccfd8;            /* $foam - Bağlıyken dikkat çekici mavi/yeşil */
+    background-color: @overlay;
+    color: @foam;
 }

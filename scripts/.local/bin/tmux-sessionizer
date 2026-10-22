@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Proje başına bir tmux oturumu: seç → varsa geç, yoksa o dizinde aç.
+#   tmux içinde (prefix f) → fzf ile seçer, oturuma geçer
+#   sway'den ($mod+t)      → rofi ile seçer, yeni alacritty'de açar
+#   tmux-sessionizer <dizin> → doğrudan
+set -uo pipefail
+
+# Proje kaynakları: "dizin derinlik"
+SOURCES=(
+    "$HOME/repos 1"
+    "$HOME/repos/arch-micro-services 1"
+    "$HOME/repos/worktrees 1"
+    "$HOME/code/simatic-ax 1"
+    "$HOME/Documents/prog 1"
+)
+EXTRA=("$HOME/.dotfiles" "$HOME")
+
+list_candidates() {
+    # Önce açık oturumlar (● işaretli), sonra projeler
+    tmux list-sessions -F '● #{session_name}' 2>/dev/null
+    {
+        for s in "${SOURCES[@]}"; do
+            set -- $s
+            [ -d "$1" ] && find "$1" -mindepth 1 -maxdepth "$2" -type d ! -name '.*' ! -name worktrees ! -name node_modules
+        done
+        printf '%s\n' "${EXTRA[@]}"
+    } | sed "s|^$HOME|~|"
+}
+
+if [ $# -ge 1 ]; then
+    sel=$1
+elif [ -n "${TMUX:-}" ] || [ -t 0 ]; then
+    sel=$(list_candidates | fzf --reverse --prompt 'proje> ' --header 'Enter: aç/geç · Esc: vazgeç') || exit 0
+else
+    sel=$(list_candidates | rofi -dmenu -i -p 'tmux') || exit 0
+fi
+[ -n "$sel" ] || exit 0
+
+if [[ $sel == "● "* ]]; then
+    name=${sel#● }
+    dir=""
+else
+    dir=${sel/#\~/$HOME}
+    [ -d "$dir" ] || { echo "Dizin yok: $dir" >&2; exit 1; }
+    name=$(basename "$dir" | tr '.:' '__')
+    [ "$dir" = "$HOME" ] && name=home
+fi
+
+if ! tmux has-session -t "=$name" 2>/dev/null; then
+    tmux new-session -d -s "$name" -c "$dir"
+fi
+
+if [ -n "${TMUX:-}" ]; then
+    tmux switch-client -t "=$name"
+elif [ -t 0 ]; then
+    exec tmux attach -t "=$name"
+else
+    exec alacritty -e tmux attach -t "=$name"
+fi

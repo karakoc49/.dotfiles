@@ -14,7 +14,7 @@ Her klasör bir stow paketi; içi `$HOME` yapısını izler.
 sudo dnf install stow
 cd ~/.dotfiles
 stow --no-folding -t ~ zsh bash git sway waybar rofi gtklock alacritty nvim \
-    starship mako gtk portal kanshi environment systemd scripts mpv tmux
+    mako gtk portal kanshi environment systemd scripts mpv tmux theme satty
 ```
 
 - `--no-folding`: klasörleri değil dosyaları linkler; uygulamaların yazdığı
@@ -26,3 +26,12 @@ stow --no-folding -t ~ zsh bash git sway waybar rofi gtklock alacritty nvim \
   `~/.dotfiles/wallpapers/` yolunu kullanır).
 - Depo herkese açık: `.gitconfig`, `claude-usage` ve gizli anahtar içeren
   dosyaları eklemeyin.
+
+## Tema değiştirme
+
+`theme-switch` (veya `Alt+Shift+t`) sway, waybar, rofi, mako, alacritty, tmux,
+nvim, starship, gtklock, GTK ve duvar kağıdını tek seferde değiştirir.
+
+- Paletler: `theme/.config/theme/palettes/*.sh`. Yeni tema = yeni palet dosyası.
+- Şablonlar: `theme/.config/theme/templates/`. Üretilen dosyalar
+  `~/.config/theme/current/` altına yazılır (depoda değil).

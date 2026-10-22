@@ -1,5 +1,6 @@
+/* ${NAME} — theme-switch tarafından üretildi */
 window {
-   background-image: url('/home/haluk/.dotfiles/wallpapers/moon.jpg');
+   background-image: url('${LOCK_WALLPAPER}');
    background-size: cover;
    background-position: center;
 }
@@ -7,19 +8,19 @@ window {
 #clock-label {
    font-size: 64px;
    font-weight: bold;
-   color: #ffffff;
+   color: ${TEXT};
    margin-bottom: 10px;
 }
 
 #date-label {
    font-size: 20px;
-   color: #e0e0e0;
+   color: ${SUBTLE};
 }
 
 #input-field {
    border-radius: 12px;
-   background-color: rgba(30, 30, 46, 0.8);
-   border: 1px solid rgba(255, 255, 255, 0.2);
-   color: #ffffff;
+   background-color: alpha(${SURFACE}, 0.85);
+   border: 1px solid ${ACCENT};
+   color: ${TEXT};
    padding: 10px;
 }

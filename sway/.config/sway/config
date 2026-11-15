@@ -7,7 +7,7 @@ set $mod Mod1
 set $term alacritty
 set $menu rofi -show drun
 set $filemgr nautilus --new-window
-set $browser google-chrome --ozone-platform=wayland --disable-features=Vulkan --new-window
+set $browser ~/.local/bin/chrome-run --ozone-platform=wayland --disable-features=Vulkan --new-window
 
 # --- Tema (renkler, pencere kenarları, duvar kağıdı) ---
 # theme-switch ile değişir: ~/.config/theme/
@@ -61,20 +61,18 @@ exec gnome-keyring-daemon --start --components=secrets
 exec ~/.local/bin/autotiling
 exec mako
 exec swayosd-server
-exec gammastep -l 41.0:29.0 -t 6500:3500
 exec kanshi
 exec solaar --window=hide
 exec tailscale systray
 exec wl-paste --type text --watch cliphist store
 exec wl-paste --type image --watch cliphist store
+exec wl-clip-persist --clipboard regular
 
 # --- Boşta Kalınca Kilit (gtklock) ---
 # swayidle sadece zamanlayıcıdır; kilit ekranı yine gtklock.
-# 10 dk → kilit, 11 dk → ekran kapanır, uykudan önce → kilit.
-exec swayidle -w \
-    timeout 600 'gtklock -d' \
-    timeout 660 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
-    before-sleep 'gtklock -d'
+# Pilde: 10 dk → kilit, 11 dk → ekran kapanır. Şarjda ikisi de yok. Uykudan önce her zaman kilit.
+# idle-manager şarj aleti takılıp çıkınca swayidle'ı uygun ayarlarla yeniden başlatır.
+exec ~/.local/bin/idle-manager
 # Tam ekran video/toplantı sırasında boşta sayma
 for_window [app_id=".*"] inhibit_idle fullscreen
 for_window [class=".*"] inhibit_idle fullscreen
@@ -90,10 +88,12 @@ exec {
 # --- Kısayollar ---
 # Terminal: her pencere kendi tmux oturumunda açılır (pencereyi kapatmak oturumu öldürmez;
 # geri dönmek için Alt+t veya tmux içinde prefix s)
-bindsym $mod+Return exec $term -e tmux new-session
-bindsym $mod+Ctrl+Return exec $term
+bindsym $mod+Return exec $term
+bindsym $mod+Ctrl+Return exec $term -e tmux new-session
 # Proje seç → o projenin tmux oturumu (yoksa açılır)
 bindsym $mod+t exec ~/.local/bin/tmux-sessionizer
+# 3. çalışma alanına 4 Claude penceresini (claude-1..4 tmux oturumları) 2x2 geri getir
+bindsym $mod+Shift+a exec ~/.local/bin/claude-ws
 bindsym $mod+d exec $menu
 bindsym $mod+q kill
 bindsym $mod+Shift+f exec $filemgr

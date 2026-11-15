@@ -7,7 +7,7 @@
     // Sol, Orta ve Sağ Modüller
     "modules-left": ["sway/workspaces", "sway/mode", "sway/window"],
     "modules-center": ["clock", "custom/claude"],
-    "modules-right": ["idle_inhibitor", "bluetooth", "pulseaudio", "network", "cpu", "memory", "power-profiles-daemon", "battery", "tray"],
+    "modules-right": ["idle_inhibitor", "bluetooth", "pulseaudio", "network", "cpu", "memory", "battery", "tray"],
 
     // Sway Workspaces Modülü
     "sway/workspaces": {
@@ -84,7 +84,8 @@
         "format": "{icon} {capacity}%",
         "format-charging": "󱐋 {capacity}%",
         "format-plugged": " {capacity}%",
-        "format-icons": ["", "", "", "", ""]
+        "format-icons": ["", "", "", "", ""],
+        "on-click": "~/.local/bin/power-profile-menu"
     },
 
     // Boşta kilitlenmeyi geçici olarak durdur (sunum/izleme)

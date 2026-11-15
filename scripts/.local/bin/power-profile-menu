@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Güç profili seçici (waybar batarya modülüne tıklayınca açılır).
+# Profil tuned-ppd'ye D-Bus ile gider; pilde/şarjda karşılığı /etc/tuned/ppd.conf'ta.
+OBJ=(net.hadess.PowerProfiles /net/hadess/PowerProfiles net.hadess.PowerProfiles)
+current=$(busctl get-property "${OBJ[@]}" ActiveProfile | awk -F'"' '{print $2}')
+
+declare -A label=(
+    [performance]="  Performans"
+    [balanced]="  Dengeli"
+    [power-saver]="  Güç tasarrufu"
+)
+order=(performance balanced power-saver)
+
+menu=""
+for p in "${order[@]}"; do
+    l=${label[$p]}
+    [[ $p == "$current" ]] && l="$l  ✓"
+    menu+="$l"$'\n'
+done
+
+sel=$(printf '%s' "$menu" | rofi -dmenu -i -p "Güç profili" -no-custom -format i) || exit 0
+[[ -n $sel ]] || exit 0
+choice=${order[$sel]}
+[[ $choice == "$current" ]] && exit 0
+
+busctl set-property "${OBJ[@]}" ActiveProfile s "$choice" \
+    && notify-send -a "Güç" -t 2000 "Güç profili" "${label[$choice]}"

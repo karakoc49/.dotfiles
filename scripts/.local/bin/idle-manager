@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# swayidle'ı şarj durumuna göre yönetir; sway açılışında `exec` ile başlar.
+# Pilde: 10 dk → kilit, 11 dk → ekran kapanır. Şarjda: ikisi de yok.
+# Uykudan önce her zaman kilit. Şarj aleti takılınca/çıkınca swayidle yeniden başlar,
+# yani pile geçince 10 dk sayaç o andan itibaren işler.
+ac() { cat /sys/class/power_supply/AC/online 2>/dev/null; }
+
+pid=
+start() {
+    if [[ -n $pid ]]; then
+        kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+        # Ekran kapalıyken öldürülen swayidle "resume" çalıştıramaz; ekranı geri aç
+        swaymsg 'output * power on' >/dev/null
+    fi
+    state=$(ac)
+    if [[ $state == 1 ]]; then
+        swayidle -w before-sleep 'gtklock -d' &
+    else
+        swayidle -w \
+            timeout 600 'gtklock -d' \
+            timeout 660 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+            before-sleep 'gtklock -d' &
+    fi
+    pid=$!
+}
+
+pkill -x swayidle
+trap '[[ -n $pid ]] && kill "$pid"' EXIT
+start
+
+# Pil yüzdesi değişimleri de power_supply olayı üretir; yalnız AC durumu değişince yeniden başlat
+while read -r _; do
+    [[ $(ac) != "$state" ]] && start
+done < <(udevadm monitor --udev --subsystem-match=power_supply | grep --line-buffered '/AC ')

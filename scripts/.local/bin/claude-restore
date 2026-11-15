@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# tmux-resurrect, claude çalışan panelerde bunu çalıştırır (bkz. tmux.conf @resurrect-processes).
+# Panenin kayıtlı konuşmasını açar; kayıt yoksa bu dizindeki son konuşmaya döner.
+key=$(tmux display -p -t "$TMUX_PANE" '#{session_name}:#{window_index}.#{pane_index}')
+id=$(awk -F'\t' -v k="$key" '$1 == k {print $2}' ~/.local/share/tmux/resurrect/claude-sessions.tsv 2>/dev/null)
+
+if [[ -n $id ]]; then
+    exec claude --resume "$id"
+else
+    exec claude --continue
+fi

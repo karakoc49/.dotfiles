@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# 3. çalışma alanında 4 Claude penceresini 2x2 açar; her pencere kendi tmux oturumuna bağlanır.
+# Sıra: sol üst, sağ üst, sol alt, sağ alt. Açık olan pencere tekrar açılmaz.
+# Oturum yoksa ~/repos'ta açılır ve claude-restore kayıtlı konuşmayı geri getirir.
+ws=3
+names=(claude-1 claude-2 claude-3 claude-4)
+dir=~/repos
+
+# tmux sunucusu kapalıysa (açılıştan sonra ilk kez) başlat; continuum son kaydı geri yükler
+if ! tmux has-session 2>/dev/null; then
+    tmux new-session -d -s _acilis
+    for _ in {1..30}; do
+        tmux has-session -t "=${names[0]}" 2>/dev/null && break
+        sleep 0.5
+    done
+    tmux kill-session -t =_acilis
+fi
+
+for n in "${names[@]}"; do
+    tmux has-session -t "=$n" 2>/dev/null && continue
+    tmux new-session -d -s "$n" -c "$dir"
+    tmux send-keys -t "=$n" claude-restore Enter
+done
+
+# Pencere başlığı tmux'tan gelir: "tmux: <oturum> · <pencere>"
+win() { swaymsg -t get_tree | jq -e --arg n "$1" \
+    '[.. | select(.app_id? == $n or (.name? // "" | startswith("tmux: " + $n + " ")))] | length > 0' >/dev/null; }
+
+open() {  # $1 = oturum, $2 = önce odaklanılacak oturum ve bölme yönü
+    win "$1" && return
+    [[ -n $2 ]] && swaymsg "[title=\"^tmux: $2 \"] focus; $3" >/dev/null
+    alacritty --class "$1" -e tmux attach -t "=$1" &
+    for _ in {1..50}; do win "$1" && return; sleep 0.1; done
+}
+
+swaymsg "workspace number $ws" >/dev/null
+open claude-1
+open claude-2 claude-1 splith
+open claude-3 claude-1 splitv
+open claude-4 claude-2 splitv

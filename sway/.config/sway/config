@@ -218,7 +218,7 @@ bindsym $mod+c exec cliphist list | rofi -dmenu -p Pano | cliphist decode | wl-c
 
 # --- Bildirimler (mako) ---
 bindsym $mod+n exec makoctl dismiss
-bindsym $mod+Shift+n exec makoctl mode -t do-not-disturb
+bindsym $mod+Shift+n exec ~/.local/bin/waybar-dnd toggle
 
 # --- Gezinme ---
 bindsym $mod+Tab workspace back_and_forth
@@ -258,6 +258,9 @@ bindsym Shift+Print exec grim -g "$(slurp)" - | satty --filename -
 # Bar (stdout'u sustur: waybar 0.15 battery modülü journal'ı "Discharging" ile dolduruyor)
 exec waybar >/dev/null
 
+
+# --- Ayar pencereleri (waybar'dan açılanlar) yüzer ve ortada açılır ---
+for_window [app_id="^(nm-connection-editor|blueman-manager|org\.pulseaudio\.pavucontrol)$"] floating enable, resize set 900 600, move position center
 
 # --- Chrome Ekran Paylaşımı Popup'ını Scratchpad'e Gizle ---
 for_window [title=".*is sharing your screen.*"] floating enable, move to scratchpad

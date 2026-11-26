@@ -1,106 +1,64 @@
+// ==============================================================================
+// WAYBAR
+// Renkler tema dosyasından (theme-switch). Eski hale dönmek için: waybar-geri
+// ==============================================================================
 {
     "layer": "top",
     "position": "top",
     "height": 32,
     "spacing": 4,
+    "reload_style_on_change": true,
 
-    // Sol, Orta ve Sağ Modüller
     "modules-left": ["sway/workspaces", "sway/mode", "sway/window"],
-    "modules-center": ["clock", "custom/claude"],
-    "modules-right": ["idle_inhibitor", "bluetooth", "pulseaudio", "network", "cpu", "memory", "battery", "tray"],
+    "modules-center": ["clock", "custom/claude", "mpris"],
+    "modules-right": [
+        "privacy",
+        "custom/docker",
+        "group/hardware",
+        "group/connectivity",
+        "group/power",
+        "group/tray"
+    ],
 
-    // Sway Workspaces Modülü
+    // --- Sol ---------------------------------------------------------------
     "sway/workspaces": {
         "disable-scroll": true,
         "all-outputs": false,
         "format": "{name}",
-        "persistent-workspaces": {
-            "1": [],
-            "2": [],
-            "3": [],
-            "4": []
-        }
+        "persistent-workspaces": { "1": [], "2": [], "3": [], "4": [] }
     },
 
-    // Aktif Pencere Başlığı
+    "sway/mode": { "format": "󰩨 {}" },
+
     "sway/window": {
         "format": "{title}",
         "max-length": 40,
         "separate-outputs": true
     },
 
-    // Sistem Tepsisi
-    "tray": {
-        "icon-size": 16,
-        "spacing": 10
-    },
-
-    // Saat & Tarih
+    // --- Orta --------------------------------------------------------------
     "clock": {
-        "format": " {:%H:%M}",
-        "format-alt": " {:%A, %B %d, %Y}",
-        "tooltip-format": "<tt><small>{calendar}</small></tt>"
-    },
-
-    // CPU
-    "cpu": {
-        "format": " {usage}%",
-        "tooltip": true
-    },
-
-    // RAM
-    "memory": {
-        "format": " {}%"
-    },
-
-    // Ağ Durumu
-    "network": {
-        "format-wifi": " {essid}",
-        "format-ethernet": "󰈀 Ethernet",
-        "format-disconnected": "⚠ Disconnected",
-        "tooltip-format": "{ifname} via {gwaddr}",
-        "on-click": "nm-connection-editor"
-    },
-
-    // Ses Düzeyi (PipeWire/PulseAudio)
-    "pulseaudio": {
-        "format": "{icon} {volume}%",
-        "format-muted": " Muted",
-        "format-icons": {
-            "default": ["", "", ""]
+        "locale": "tr_TR.UTF-8",
+        "format": "󰥔 {:%H:%M}",
+        "format-alt": "󰃭 {:%e %B %A}",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "weeks-pos": "left",
+            "on-scroll": 1,
+            // Renk yerine yazı biçimi: tema değişince de doğru görünsün
+            "format": {
+                "months": "<b>{}</b>",
+                "weeks": "<small><i>{:%V}</i></small>",
+                "weekdays": "<small><b>{}</b></small>",
+                "today": "<b><u>{}</u></b>"
+            }
         },
-        "on-click": "pavucontrol"
-    },
-
-    // Pil Durumu
-    "battery": {
-        // Sadece laptop pili: Logitech hidpp_battery takılıp çıkınca waybar çöküyordu
-        "bat": "BAT0",
-        "adapter": "AC",
-        "states": {
-            "warning": 30,
-            "critical": 15
-        },
-        "format": "{icon} {capacity}%",
-        "format-charging": "󱐋 {capacity}%",
-        "format-plugged": " {capacity}%",
-        "format-icons": ["", "", "", "", ""],
-        "on-click": "~/.local/bin/power-profile-menu"
-    },
-
-    // Boşta kilitlenmeyi geçici olarak durdur (sunum/izleme)
-    "idle_inhibitor": {
-        "format": "{icon}",
-        "format-icons": { "activated": "", "deactivated": "" },
-        "tooltip-format-activated": "Otomatik kilit kapalı",
-        "tooltip-format-deactivated": "Otomatik kilit açık"
-    },
-
-    // Güç profili (tuned-ppd), tıklayınca değişir
-    "power-profiles-daemon": {
-        "format": "{icon}",
-        "tooltip-format": "Güç profili: {profile}",
-        "format-icons": { "default": "", "performance": "", "balanced": "", "power-saver": "" }
+        "actions": {
+            "on-scroll-up": "shift_up",
+            "on-scroll-down": "shift_down",
+            "on-click-right": "shift_reset"
+        }
     },
 
     "custom/claude": {
@@ -111,13 +69,155 @@
         "on-click": "alacritty -e claude"
     },
 
+    // Çalan medya (AirPods/klavye medya tuşlarıyla aynı oynatıcı); durunca gizlenir
+    "mpris": {
+        "format": "{player_icon} {dynamic}",
+        "format-paused": "{status_icon} <i>{dynamic}</i>",
+        "format-stopped": "",
+        "dynamic-len": 32,
+        "dynamic-order": ["title", "artist"],
+        "player-icons": { "default": "󰎆", "chromium": "", "google-chrome": "", "spotify": "", "mpv": "" },
+        "status-icons": { "paused": "󰏤" },
+        "on-click-middle": "playerctl next"
+    },
+
+    // --- Sağ ---------------------------------------------------------------
+    // Ekran paylaşımı / mikrofon kullanımdayken belirir (toplantılarda)
+    "privacy": {
+        "icon-size": 14,
+        "icon-spacing": 6,
+        "modules": [
+            { "type": "screenshare", "tooltip": true },
+            { "type": "audio-in", "tooltip": true }
+        ]
+    },
+
+    "custom/docker": {
+        "exec": "~/.local/bin/waybar-docker",
+        "return-type": "json",
+        "interval": 10,
+        "format": " {}",
+        "on-click": "alacritty -e lazydocker"
+    },
+
+    "group/hardware": {
+        "orientation": "inherit",
+        "modules": ["cpu", "group/hw-more"]
+    },
+    // Bellek her zaman görünür; üstüne gelince sıcaklık ve disk açılır
+    "group/hw-more": {
+        "orientation": "inherit",
+        "drawer": { "transition-duration": 400, "children-class": "hw-child", "transition-left-to-right": true },
+        "modules": ["memory", "temperature", "disk"]
+    },
+    "cpu": {
+        "interval": 3,
+        "format": "󰻠 {usage}%",
+        "states": { "warning": 70, "critical": 90 },
+        "on-click": "alacritty -e btop"
+    },
+    "memory": {
+        "interval": 5,
+        "format": "󰍛 {percentage}%",
+        "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB\nSwap {swapUsed:0.1f} / {swapTotal:0.1f} GiB",
+        "states": { "warning": 80, "critical": 92 }
+    },
+    "temperature": {
+        "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+        "input-filename": "temp1_input",
+        "critical-threshold": 90,
+        "format": "{icon} {temperatureC}°",
+        "format-icons": ["", "", "", "", ""]
+    },
+    "disk": {
+        "paths": ["/"],
+        "format": "󰋊 {percentage_used}%",
+        "tooltip-format": "{used} / {total} kullanılıyor ({free} boş)"
+    },
+
+    "group/connectivity": {
+        "orientation": "inherit",
+        "modules": ["network", "bluetooth", "pulseaudio"]
+    },
+    "network": {
+        "format-wifi": "{icon}",
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰤮",
+        "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr} · ↓{bandwidthDownBytes} ↑{bandwidthUpBytes}",
+        "tooltip-format-ethernet": "{ifname} · {ipaddr}\n↓{bandwidthDownBytes} ↑{bandwidthUpBytes}",
+        "tooltip-format-disconnected": "Bağlantı yok",
+        "interval": 5,
+        "on-click": "nm-connection-editor"
+    },
     "bluetooth": {
-        "format": "",
-        "format-connected": "󰂯 {device_alias} {device_battery_percentage}%",
-        "format-connected-battery": "󰂯 {device_alias} {device_battery_percentage}%",
+        "format": "󰂯",
+        "format-off": "󰂲",
+        "format-disabled": "󰂲",
+        "format-connected": "󰂱 {device_alias}",
+        "format-connected-battery": "󰂱 {device_alias} {device_battery_percentage}%",
         "tooltip-format": "{controller_alias}\n{num_connections} cihaz bağlı",
         "tooltip-format-connected": "{controller_alias}\n{num_connections} cihaz bağlı\n\n{device_enumerate}",
-        "tooltip-format-enumerate-connected": "{device_alias}\t{device_address} {device_battery_percentage}%",
-        "on-click": "alacritty -e bluetoothctl"
-    }
+        "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
+        "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_battery_percentage}%",
+        "on-click": "blueman-manager"
+    },
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-bluetooth": "󰋋 {volume}%",
+        "format-muted": "󰝟",
+        "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
+        "tooltip-format": "{desc}\nTekerlek: ses · Sağ tık: sessiz",
+        "scroll-step": 5,
+        "on-click": "pavucontrol",
+        "on-click-right": "swayosd-client --output-volume mute-toggle"
+    },
+
+    "group/power": {
+        "orientation": "inherit",
+        "modules": ["battery", "custom/dnd", "idle_inhibitor", "custom/power"]
+    },
+    "battery": {
+        // Sadece laptop pili: Logitech hidpp_battery takılıp çıkınca waybar çöküyordu
+        "bat": "BAT0",
+        "adapter": "AC",
+        "interval": 10,
+        "states": { "warning": 30, "critical": 15 },
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-plugged": "󰚥 {capacity}%",
+        "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+        "tooltip-format": "{timeTo}\n{power:.1f} W · Tıkla: güç profili",
+        "tooltip-format-full": "Dolu (BIOS sağlık sınırı)\nTıkla: güç profili",
+        "on-click": "~/.local/bin/power-profile-menu"
+    },
+    "custom/dnd": {
+        "exec": "~/.local/bin/waybar-dnd",
+        "return-type": "json",
+        "interval": "once",
+        "signal": 8,
+        "on-click": "~/.local/bin/waybar-dnd toggle",
+        "on-click-right": "makoctl restore",
+        "on-click-middle": "makoctl dismiss --all"
+    },
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": { "activated": "󰅶", "deactivated": "󰾪" },
+        "tooltip-format-activated": "Otomatik kilit kapalı (sunum/izleme)",
+        "tooltip-format-deactivated": "Otomatik kilit açık"
+    },
+    "custom/power": {
+        "format": "⏻",
+        "tooltip-format": "Kilit / çıkış / yeniden başlat / kapat",
+        "on-click": "~/.config/rofi/powermenu.sh"
+    },
+
+    // Tepsi simgeleri bir oka gizlenir; üstüne gelince açılır
+    "group/tray": {
+        "orientation": "inherit",
+        "drawer": { "transition-duration": 400, "children-class": "tray-child", "transition-left-to-right": false },
+        "modules": ["custom/tray-icon", "tray"]
+    },
+    "custom/tray-icon": { "format": "󰅁", "tooltip": false },
+    "tray": { "icon-size": 15, "spacing": 10 }
 }

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Waybar: çalışan docker container sayısı; ipucunda adları ve durumları. Tıklayınca lazydocker.
+mapfile -t rows < <(docker ps --format '{{.Names}}\t{{.Status}}\t{{.State}}' 2>/dev/null | sort)
+n=${#rows[@]}
+unhealthy=$(printf '%s\n' "${rows[@]}" | grep -c -E 'unhealthy|Restarting')
+
+if (( n == 0 )); then
+    jq -cn '{text: "", class: "none", tooltip: "Çalışan container yok"}'
+    exit 0
+fi
+
+tip=$(printf '%s\n' "${rows[@]}" | awk -F'\t' '{
+    mark = ($2 ~ /unhealthy|Restarting/) ? "✗" : "✓"
+    printf "%s  <b>%s</b>  <small>%s</small>\n", mark, $1, $2 }')
+cls=running; (( unhealthy > 0 )) && cls=unhealthy
+jq -cn --arg t "$n" --arg tip "$tip" --arg c "$cls" '{text: $t, class: $c, tooltip: $tip}'

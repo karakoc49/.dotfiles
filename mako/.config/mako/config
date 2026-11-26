@@ -16,3 +16,7 @@ padding=14
 
 # Renkler ve uygulama kuralları (theme-switch): en sonda kalmalı
 include=~/.config/theme/current/mako.conf
+
+# Rahatsız etme kipi (Alt+Shift+n / waybar zil simgesi): bildirimler gizli, geçmişe yazılır
+[mode=do-not-disturb]
+invisible=1

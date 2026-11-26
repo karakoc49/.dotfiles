@@ -81,7 +81,9 @@ window#waybar {
 }
 
 /* --- Sağ Modüller --- */
-#pulseaudio, #network, #cpu, #memory, #battery, #tray {
+/* Tek modüller ve gruplar (bir grup tek kutu olarak görünür) */
+#custom-docker, #mpris, #privacy,
+#hardware, #connectivity, #power, #tray {
     background-color: @surface;
     padding: 2px 12px;
     margin: 4px 2px;
@@ -122,6 +124,14 @@ window#waybar {
     animation-direction: alternate;
 }
 
+/* Grup içindeki modüller kutunun içinde yan yana */
+#cpu, #memory, #temperature, #disk,
+#network, #bluetooth, #pulseaudio,
+#battery, #custom-dnd, #idle_inhibitor, #custom-power,
+#custom-tray-icon {
+    padding: 0 6px;
+}
+
 #tray {
     margin-right: 6px;
 }
@@ -157,16 +167,52 @@ window#waybar {
     color: @love;
 }
 
-/* --- Bluetooth Modülü --- */
+/* --- Bluetooth Modülü (bağlantı grubunun içinde) --- */
 #bluetooth {
     color: @muted;
-    padding: 0 10px;
-    margin: 4px 4px;
-    border-radius: 8px;
-    font-weight: bold;
 }
 
 #bluetooth.connected {
-    background-color: @overlay;
     color: @foam;
+}
+
+/* --- Sonradan eklenen modüller --- */
+#custom-docker            { color: @foam; }
+#custom-docker.unhealthy  { color: @love; }
+
+#mpris        { color: @foam; }
+#mpris.paused { color: @muted; }
+
+/* Ekran paylaşımı / mikrofon kullanımda */
+#privacy {
+    background-color: @love;
+}
+#privacy-item {
+    color: @base;
+}
+
+#cpu.warning, #memory.warning     { color: @rose; }
+#cpu.critical, #memory.critical   { color: @love; }
+#temperature                      { color: @rose; }
+#temperature.critical             { color: @love; }
+#disk                             { color: @subtle; }
+
+#pulseaudio.muted    { color: @muted; }
+
+#custom-dnd          { color: @subtle; }
+#custom-dnd.dnd      { color: @love; }
+
+#idle_inhibitor           { color: @muted; }
+#idle_inhibitor.activated { color: @gold; }
+
+#custom-power      { color: @love; }
+#custom-tray-icon  { color: @subtle; }
+
+tooltip {
+    background-color: @base;
+    border: 1px solid @highlightMed;
+    border-radius: 8px;
+}
+tooltip label {
+    color: @text;
 }

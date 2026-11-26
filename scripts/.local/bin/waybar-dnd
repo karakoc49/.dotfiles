@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Waybar: bildirim durumu (mako). Rahatsız etme açıksa üstü çizili zil.
+#   waybar-dnd          → durum (JSON)
+#   waybar-dnd toggle   → rahatsız etmeyi aç/kapat (Alt+Shift+n de bunu çağırır)
+if [[ ${1:-} == toggle ]]; then
+    makoctl mode -t do-not-disturb >/dev/null
+    pkill -RTMIN+8 -x waybar
+    exit 0
+fi
+
+n=$(makoctl history 2>/dev/null | jq '[.. | objects | select(has("summary"))] | length' 2>/dev/null || echo 0)
+if makoctl mode | grep -qx do-not-disturb; then
+    jq -cn '{text: "󰂛", class: "dnd", tooltip: "Rahatsız etme açık\nSol tık: kapat"}'
+else
+    jq -cn --arg n "$n" '{text: "󰂚", class: "on",
+        tooltip: "Bildirimler açık (\($n) geçmişte)\nSol tık: rahatsız etme · Sağ tık: sonuncuyu geri getir · Orta tık: hepsini kapat"}'
+fi

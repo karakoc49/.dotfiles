@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Waybar'ı 17 Kasım 2026 öncesi (rice'tan önceki) haline döndürür ve yeniden başlatır.
+#   waybar-geri          → eski config.jsonc + style.css'e dön
+# Yeni hali de geri dönülebilsin diye üzerine yazmadan önce yedeklenir (…/rice/).
+set -euo pipefail
+Y=~/.local/share/waybar-yedek
+D=~/.dotfiles/waybar/.config/waybar
+mkdir -p "$Y/rice"
+cp -a "$D/config.jsonc" "$D/style.css" "$Y/rice/"
+cp -a "$Y/2026-11-17/config.jsonc" "$Y/2026-11-17/style.css" "$D/"
+pkill -x waybar; sleep 0.5
+swaymsg exec 'waybar >/dev/null' >/dev/null
+notify-send -a Waybar "Waybar eski haline döndü" "Yeni tasarım: $Y/rice/"

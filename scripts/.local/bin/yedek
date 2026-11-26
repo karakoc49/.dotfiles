@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Ev dizininin şifreli, artımlı yedeği: restic → rclone → Google Drive.
+# Parola GNOME anahtarlığında (secret-tool); Drive'a giden her şey şifreli.
+#   yedek kur          → ilk kurulum: parola üret, anahtarlığa koy, depoyu oluştur
+#   yedek              → yedek al + eski yedekleri seyrelt (zamanlayıcı bunu çağırır)
+#   yedek durum        → yedek listesi ve depo boyutu
+#   yedek dene         → yüklemeden ne kadar veri gideceğini göster
+#   yedek geri <yol>   → son yedekten <yol>u ~/yedek-geri/ altına çıkar
+#   yedek gez          → tüm yedekleri klasör gibi ~/yedek-gez'e bağla (Ctrl+C ile çık)
+set -euo pipefail
+export RESTIC_REPOSITORY="rclone:gdrive:restic-$(hostname -s)"
+export RESTIC_PASSWORD_COMMAND="secret-tool lookup service restic repo $(hostname -s)"
+EXCLUDES=~/.config/restic/excludes
+
+bildir() { notify-send -a Yedek -u "${2:-normal}" "Yedek" "$1"; }
+
+case ${1:-al} in
+kur)
+    if secret-tool lookup service restic repo "$(hostname -s)" >/dev/null; then
+        echo "Parola zaten anahtarlıkta."
+    else
+        pw=$(head -c 32 /dev/urandom | base64 | tr -d '/+=' | head -c 40)
+        printf '%s' "$pw" | secret-tool store --label="restic yedek ($(hostname -s))" service restic repo "$(hostname -s)"
+        echo "Yedek parolası (bunu parola yöneticinize kaydedin; kaybolursa yedek açılamaz):"
+        echo
+        echo "    $pw"
+        echo
+        read -rp "Kaydettiyseniz Enter'a basın… "
+    fi
+    restic cat config >/dev/null 2>&1 && echo "Depo zaten var: $RESTIC_REPOSITORY" || restic init
+    ;;
+al)
+    if ! restic backup ~ --exclude-file="$EXCLUDES" --exclude-caches --one-file-system \
+            --compression max --tag otomatik --quiet; then
+        bildir "Yedek alınamadı. Ayrıntı: journalctl --user -u yedek" critical
+        exit 1
+    fi
+    restic forget --tag otomatik --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune --quiet
+    ;;
+durum)
+    restic snapshots --compact
+    restic stats --mode raw-data | grep -E 'Total Size|Snapshots'
+    ;;
+dene)
+    restic backup ~ --exclude-file="$EXCLUDES" --exclude-caches --one-file-system --dry-run -v | tail -4
+    ;;
+geri)
+    [[ -n ${2:-} ]] || { echo "kullanım: yedek geri <yol>"; exit 1; }
+    restic restore latest --target ~/yedek-geri --include "$(realpath -m "$2")"
+    echo "Çıkarıldı: ~/yedek-geri$(realpath -m "$2")"
+    ;;
+gez)
+    mkdir -p ~/yedek-gez && restic mount ~/yedek-gez
+    ;;
+*)
+    sed -n '2,10p' "$0"; exit 1 ;;
+esac

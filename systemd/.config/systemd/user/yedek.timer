@@ -1,0 +1,10 @@
+[Unit]
+Description=Günlük yedek
+
+[Timer]
+OnCalendar=*-*-* 13:00
+Persistent=true
+RandomizedDelaySec=30m
+
+[Install]
+WantedBy=timers.target

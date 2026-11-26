@@ -1,0 +1,50 @@
+# restic yedeğine girmeyenler (yeniden indirilebilen / üretilebilen ya da başka yerde olanlar)
+# Bağımlılıklar ve derleme çıktıları
+node_modules
+.venv
+venv
+__pycache__
+.next
+.nuxt
+.turbo
+.parcel-cache
+dist
+build
+target
+coverage
+.gradle
+# Önbellekler
+/home/haluk/.cache
+/home/haluk/.npm
+/home/haluk/.cargo/registry
+/home/haluk/.cargo/git
+/home/haluk/go/pkg
+/home/haluk/.local/share/mise
+/home/haluk/.local/share/uv
+/home/haluk/.local/share/nvim/lazy
+/home/haluk/.local/share/nvim/mason
+/home/haluk/.local/share/containers
+/home/haluk/.local/share/Trash
+/home/haluk/.local/share/fonts
+/home/haluk/.local/share/zed
+# Bulutla eşitlenen uygulamalar (profil + önbellek)
+/home/haluk/.config/google-chrome
+/home/haluk/.config/Slack
+/home/haluk/.config/Code/Cache*
+/home/haluk/.config/Code/CachedData
+/home/haluk/.config/Cursor
+/home/haluk/.var/app/*/cache
+# btrfs anlık görüntüleri ve indirilenler
+.snapshots
+/home/haluk/Downloads
+# Müşteri verisi olabilir: şifreli bile olsa kişisel Drive'a çıkmasın
+/home/haluk/db-dumps
+# Claude oturum dökümleri büyük ve yeniden üretilemez ama kişisel değil; istenirse çıkarılabilir
+# Test tarayıcı profilleri (arch-micro-services, worktree başına 1–1,5 GB; çerez/oturum içerir)
+.browser-profiles
+# Herkese açık kaynaktan yeniden indirilebilenler
+/home/haluk/Documents/repos/gruvbox-wallpapers
+/home/haluk/Documents/prog/esp/esp-idf
+# Flatpak Slack (bulutla eşitlenir)
+/home/haluk/.var/app/com.slack.Slack
+/home/haluk/Documents/Morrowind

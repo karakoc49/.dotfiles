@@ -1,0 +1,12 @@
+[Unit]
+Description=Ev dizinini Google Drive'a şifreli yedekle (restic)
+Wants=network-online.target
+After=network-online.target
+# Pilde çalışmasın; ilk fırsatta şarjdayken çalışır (zamanlayıcı Persistent)
+ConditionACPower=true
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/yedek
+Nice=10
+IOSchedulingClass=idle

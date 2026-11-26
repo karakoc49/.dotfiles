@@ -3,7 +3,7 @@ import os
 import json
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 CONFIG_FILE = os.path.expanduser("~/.config/claude-usage/config.json")
 CACHE_FILE = "/tmp/waybar_claude_usage_cache.json"
@@ -66,6 +66,52 @@ def get_usage():
         return None
 
 
+DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def parse_time(iso):
+    if not iso:
+        return None
+    try:
+        # En yakın dakikaya yuvarla (API bazen 13:59:59 döndürüyor)
+        t = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone()
+        return (t + timedelta(seconds=30)).replace(second=0, microsecond=0)
+    except Exception:
+        return None
+
+
+def time_left(t):
+    """Time left: '2h 15m', '3d 4h', '40m'."""
+    if not t:
+        return ""
+    mins = int((t - datetime.now(timezone.utc)).total_seconds() // 60)
+    if mins <= 0:
+        return ""
+    days, rem = divmod(mins, 1440)
+    hours, mins = divmod(rem, 60)
+    if days:
+        return f"{days}d {hours}h"
+    if hours:
+        return f"{hours}h {mins}m"
+    return f"{mins}m"
+
+
+def reset_text(t):
+    """e.g. 'today 15:30 (in 2h 15m)', 'Tue 24 Nov 17:00 (in 6d 2h)'."""
+    left = time_left(t)
+    if not left:
+        return ""
+    today = datetime.now().astimezone().date()
+    if t.date() == today:
+        day = "today"
+    elif (t.date() - today).days == 1:
+        day = "tomorrow"
+    else:
+        day = f"{DAYS[t.weekday()]} {t.day} {MONTHS[t.month - 1]}"
+    return f"resets {day} {t:%H:%M} (in {left})"
+
+
 def main():
     data = get_usage()
 
@@ -74,7 +120,7 @@ def main():
             json.dumps(
                 {
                     "text": f"{CLAUDE_ICON} Auth Err",
-                    "tooltip": "Claude API'ye bağlanılamadı. sessionKey veya org_id kontrol edin.",
+                    "tooltip": "Could not reach the Claude API. Check sessionKey and org_id.",
                     "class": "critical",
                 }
             )
@@ -87,19 +133,9 @@ def main():
     raw_7d = data.get("seven_day", {}).get("utilization", 0)
     pct_7d = int(raw_7d * 100) if raw_7d <= 1.0 else int(raw_7d)
 
-    reset_str = ""
-    resets_at = data.get("five_hour", {}).get("resets_at")
-    if resets_at:
-        try:
-            reset_time = datetime.fromisoformat(resets_at.replace("Z", "+00:00"))
-            now = datetime.now(timezone.utc)
-            diff_mins = int((reset_time - now).total_seconds() / 60)
-            if diff_mins > 60:
-                reset_str = f" 󱫡 {diff_mins // 60}h {diff_mins % 60}m"
-            elif diff_mins > 0:
-                reset_str = f" 󱫡 {diff_mins}m"
-        except Exception:
-            pass
+    reset_5h = parse_time(data.get("five_hour", {}).get("resets_at"))
+    left = time_left(reset_5h)
+    reset_str = f" 󱫡 {left}" if left else ""
 
     status_class = "normal"
     if pct_5h >= 75:
@@ -107,9 +143,28 @@ def main():
     if pct_5h >= 90:
         status_class = "critical"
 
+    # Satırlar: (ad, yüzde, sıfırlanma zamanı). Modele özel haftalık limitler
+    # (ör. Fable) yalnızca "limits" listesinde weekly_scoped olarak geliyor.
+    rows = [
+        ("Session (5h)", pct_5h, reset_5h),
+        ("Weekly · all", pct_7d, parse_time(data.get("seven_day", {}).get("resets_at"))),
+    ]
+    for lim in data.get("limits") or []:
+        if lim.get("kind") != "weekly_scoped":
+            continue
+        model = ((lim.get("scope") or {}).get("model") or {}).get("display_name")
+        if model and lim.get("percent") is not None:
+            rows.append((f"Weekly · {model}", lim["percent"], parse_time(lim.get("resets_at"))))
+
+    width = max(len(name) for name, _, _ in rows)
+    lines = []
+    for name, pct, reset in rows:
+        when = reset_text(reset)
+        lines.append(f"{name.ljust(width)}  {str(pct) + '%':>4}" + (f"  {when}" if when else ""))
+
     out = {
-        "text": f"{CLAUDE_ICON} %{pct_5h}{reset_str}",
-        "tooltip": f"5 Saatlik Oturum: %{pct_5h}\n• Haftalık Limit: %{pct_7d}\n• Sıfırlanma: {resets_at or 'Bilinmiyor'}",
+        "text": f"{CLAUDE_ICON} {pct_5h}%{reset_str}",
+        "tooltip": "<tt>" + "\n".join(lines) + "</tt>",
         "percentage": pct_5h,
         "class": status_class,
     }

@@ -51,7 +51,7 @@ seat * xcursor_theme Adwaita 24
 # --- Autostart & Servisler ---
 # Not: exec_always her reload'da (Alt+Shift+c) yeniden çalışır; uzun yaşayan
 # süreçler için sadece exec kullan, yoksa kopyaları birikir.
-exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway SSH_AUTH_SOCK GTK_THEME=Adwaita-dark QT_QPA_PLATFORMTHEME=gtk3
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway SSH_AUTH_SOCK GTK_THEME=Adwaita-dark QT_QPA_PLATFORMTHEME=xdgdesktopportal
 exec systemctl --user start sway-session.target
 exec /usr/libexec/polkit-mate-authentication-agent-1
 exec nm-applet --indicator

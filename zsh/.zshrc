@@ -63,6 +63,9 @@ alias gs="git status"
 # Zoxide (Akıllı cd)
 eval "$(zoxide init zsh)"
 
+# mise: dizine girince araç sürümünü değiştirir (.nvmrc → node). Ayarlar: ~/.config/mise/config.toml
+eval "$(mise activate zsh)"
+
 # Starship Prompt (renkler theme-switch ile değişir)
 export STARSHIP_CONFIG=~/.config/theme/current/starship.toml
 eval "$(starship init zsh)"
@@ -76,6 +79,19 @@ autoload -Uz compinit && compinit -C
 
 # fzf: Ctrl+R geçmiş araması, Ctrl+T dosya seçici, Alt+C dizine git
 source <(fzf --zsh)
+
+# fzf-tab: Tab menüsü fzf ile (yaz → filtrele, önizlemeli). compinit'ten sonra,
+# autosuggestions/syntax-highlighting'den önce yüklenmeli. < > ile grup değiştir.
+zstyle ':completion:*' menu no
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*:git-checkout:*' sort false
+zstyle ':fzf-tab:*' switch-group '<' '>'
+zstyle ':fzf-tab:complete:(cd|z|ls|eza|bat|cat|nvim|vim):*' fzf-preview \
+    '[[ -d $realpath ]] && eza -1 --color=always --icons=always $realpath || bat --color=always --style=plain --line-range=:80 $realpath 2>/dev/null'
+zstyle ':fzf-tab:complete:git-(checkout|switch|log|diff|show|rebase|merge):*' fzf-preview \
+    'git log --oneline --graph --color=always -20 $word 2>/dev/null'
+source ~/.local/share/zsh/fzf-tab/fzf-tab.plugin.zsh
 
 source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 

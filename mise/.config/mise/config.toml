@@ -1,0 +1,7 @@
+# Araç sürümleri (mise). Projede .nvmrc varsa o sürüm kullanılır; yoksa buradaki.
+[tools]
+node = "26"
+
+[settings]
+# .nvmrc / .node-version dosyalarını oku (varsayılan kapalı)
+idiomatic_version_file_enable_tools = ["node"]

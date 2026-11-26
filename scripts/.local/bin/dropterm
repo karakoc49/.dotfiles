@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Açılır terminal: varsa göster/gizle, yoksa aç (sway for_window kuralı onu yüzer ve scratchpad'e koyar).
+# İçinde "drop" tmux oturumu çalışır; pencereyi kapatsanız bile oturum kalır.
+if swaymsg -t get_tree | jq -e '.. | select(.app_id? == "dropterm")' >/dev/null; then
+    swaymsg '[app_id="dropterm"] scratchpad show' >/dev/null
+else
+    exec alacritty --class dropterm -e tmux new-session -A -s drop
+fi

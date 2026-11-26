@@ -228,6 +228,10 @@ bindsym $mod+Shift+o move workspace to output right
 bindsym $mod+Shift+minus move scratchpad
 bindsym $mod+minus scratchpad show
 
+# --- Açılır terminal (Alt + 1'in solundaki tuş; klavye düzeninden bağımsız tuş kodu) ---
+bindcode $mod+49 exec ~/.local/bin/dropterm
+for_window [app_id="dropterm"] floating enable, border pixel 2, resize set width 70 ppt height 50 ppt, move position 15 ppt 0 ppt, move to scratchpad, scratchpad show
+
 # --- Boyutlandırma Modu ($mod+r, çıkış: Esc/Enter) ---
 mode "resize" {
     bindsym h resize shrink width 20px

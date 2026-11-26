@@ -1,0 +1,8 @@
+[Unit]
+Description=Docker build önbelleği ve sahipsiz katmanları temizle (2 haftadan eski)
+
+[Service]
+Type=oneshot
+# İmajlara (etiketli) ve volume'lara dokunmaz; yalnız eski build önbelleği ve etiketsiz (<none>) imajlar
+ExecStart=/usr/bin/docker builder prune --force --filter until=336h
+ExecStart=/usr/bin/docker image prune --force --filter until=336h

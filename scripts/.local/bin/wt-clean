@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# İşi bitmiş git worktree'lerini bulur ve onayla siler.
+# İşi bitmiş = PR'ı birleşmiş (gh) ya da uzak dalı silinmiş ([gone]).
+# Atlananlar: değişiklik/izlenmeyen dosya olanlar, içinde süreç çalışanlar (ör. açık bir Claude oturumu).
+#   wt-clean        → listele, onay iste, sil (yerel dalı da siler)
+#   wt-clean -n     → sadece listele
+set -uo pipefail
+ROOT=~/repos/worktrees
+dry=; [[ ${1:-} == -n ]] && dry=1
+
+# Şu an bir sürecin çalışma dizini olan yollar
+busy=$(for p in /proc/[0-9]*; do readlink "$p/cwd" 2>/dev/null; done | sort -u)
+in_use() { grep -qxF "$1" <<<"$busy" || grep -q "^$1/" <<<"$busy"; }
+
+declare -a del_paths del_repos del_branches
+total=0
+
+declare -A repos merged
+for wt in "$ROOT"/*/; do
+    wt=${wt%/}
+    c=$(git -C "$wt" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || continue
+    repos[${c%/.git}]=1
+done
+
+for repo in "${!repos[@]}"; do
+    printf '· %s güncelleniyor\n' "${repo##*/}" >&2
+    git -C "$repo" fetch --prune --quiet origin 2>/dev/null
+    while read -r b; do merged["$repo|$b"]=1; done < <(
+        cd "$repo" && gh pr list --state merged --limit 1000 --json headRefName -q '.[].headRefName' 2>/dev/null)
+    while read -r b; do merged["$repo|$b"]=1; done < <(
+        git -C "$repo" for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads |
+        awk '$2 == "[gone]" {print $1}')
+done
+
+printf '\n'
+for wt in "$ROOT"/*/; do
+    wt=${wt%/}
+    c=$(git -C "$wt" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || continue
+    repo=${c%/.git}
+    b=$(git -C "$wt" symbolic-ref --short -q HEAD) || continue
+    [[ -n ${merged["$repo|$b"]:-} ]] || continue
+    name=${wt##*/}
+    if [[ -n $(git -C "$wt" status --porcelain 2>/dev/null) ]]; then
+        printf '  atlandı (değişiklik var)  %s  [%s]\n' "$name" "$b"; continue
+    fi
+    if in_use "$wt"; then
+        printf '  atlandı (kullanımda)      %s  [%s]\n' "$name" "$b"; continue
+    fi
+    kb=$(du -sk "$wt" | cut -f1); total=$((total + kb))
+    printf '  silinecek  %6s  %s  [%s · %s]\n' "$(numfmt --to=iec $((kb * 1024)))" "$name" "${repo##*/}" "$b"
+    del_paths+=("$wt"); del_repos+=("$repo"); del_branches+=("$b")
+done
+
+n=${#del_paths[@]}
+printf '\n%d worktree, toplam %s\n' "$n" "$(numfmt --to=iec $((total * 1024)))"
+[[ $n -eq 0 || -n $dry ]] && exit 0
+
+read -rp "Silinsin mi? [e/H] " ok
+[[ $ok == [eEyY] ]] || exit 0
+
+for i in "${!del_paths[@]}"; do
+    if git -C "${del_repos[i]}" worktree remove "${del_paths[i]}"; then
+        git -C "${del_repos[i]}" branch -D "${del_branches[i]}" >/dev/null 2>&1
+        printf '  silindi  %s\n' "${del_paths[i]##*/}"
+    fi
+done
+for repo in "${!repos[@]}"; do git -C "$repo" worktree prune; done

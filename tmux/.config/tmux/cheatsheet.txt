@@ -32,6 +32,10 @@
     [        kopyalama modu: v seç, y kopyala, q çık
              (/ ile ara, PgUp/PgDn kaydır)
 
+  ARAÇLAR (açılır pencere, q ile kapat)
+    g        lazygit (bu dizindeki repo)
+    D        lazydocker
+
   DİĞER
     r        config'i yeniden yükle
     ?        bu liste

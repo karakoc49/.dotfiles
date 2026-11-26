@@ -1,0 +1,9 @@
+# lazygit — tmux'ta prefix g ile açılır
+git:
+  # Diff'ler git ile aynı görünsün (delta)
+  diffRenderers:
+    - colorArg: always
+      command: delta --paging=never --line-numbers
+gui:
+  nerdFontsVersion: "3"
+  showRandomTip: false
